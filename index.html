@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal DNSH</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+<rect width='100' height='100' rx='18' fill='%23172554'/>
+<g text-anchor='middle' font-family='Arial' font-weight='bold'>
+<text x='50' y='35' font-size='19' fill='white'>(x∧y)</text>
+<text x='50' y='59' font-size='27' fill='%2360A5FA'>∨</text>
+<text x='50' y='82' font-size='19' fill='white'>(¬x∧z)</text>
+</g>
+</svg>">
+</head>
+<body>
+<header>
+  <h1>Mantiqiy funksiyalarni minimallashtirish</h1>
+  <nav><a class="on" href="index.html">Kalkulyator</a><a href="theory.html">Nazariya</a></nav>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button data-m="f">DNSh / formula</button>
+      <button data-m="v">Qiymatlar vektori</button>
+      <button data-m="s">Chinlik to‘plami</button>
+    </div>
+    <textarea id="inp" aria-label="Kirish ma’lumoti" spellcheck="false" placeholder="Masalan: x’y ∨ xz"></textarea>
+    <div class="row sym" id="sym"><span class="sm">Belgi qo‘shish:</span><button>∨</button><button>∧</button><button>’</button><button>(</button><button>)</button></div>
+    <p class="hint" id="hint"></p>
+    <div class="row opts">
+      <span class="sm">Qadamlari ko‘rsatiladigan usullar:</span>
+      <label><input type="checkbox" id="m_t" checked> Jadval</label>
+      <label><input type="checkbox" id="m_b" checked> Bleyk</label>
+      <label><input type="checkbox" id="m_n" checked> Nelson</label>
+      <label><input type="checkbox" id="m_m" checked> Mak-Klaski</label>
+    </div>
+    <div class="row">
+      <button class="go" id="go">Hisoblash</button>
+      <button id="clr">Tozalash</button>
+      <select id="ex" aria-label="Misollar"></select>
+    </div>
+  </section>
+  <div id="out"></div>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

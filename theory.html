@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nazariya: DNSh minimallashtirish</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Nazariy ma’lumotlar</h1>
+  <nav><a href="index.html">Kalkulyator</a><a class="on" href="theory.html">Nazariya</a></nav>
+</header>
+<main class="th f">
+<h2>1. Asosiy tushunchalar</h2>
+<p><b>Minimal DNSh.</b> Berilgan formulaga ekvivalent barcha DNShlar ichida eng kam belgiga ega bo‘lgani. Belgilar soni sanalganda o‘zgaruvchi necha marta qatnashsa, shuncha marta hisoblanadi.</p>
+<p><b>Rang.</b> Elementar konyunksiyaga kiruvchi belgilar soni. Masalan, <o>x</o>yz ning rangi 3.</p>
+<p><b>Chinlik to‘plami.</b> N<sub>f</sub> = {(α₁,…,α<sub>n</sub>) | f(α₁,…,α<sub>n</sub>) = 1}.</p>
+<p><b>Interval.</b> Elementar konyunksiya K ga mos N<sub>K</sub> qism to‘plam. K ning rangi r bo‘lsa, u r-rangli interval deyiladi. Agar f = K₁ ∨ … ∨ K<sub>m</sub> bo‘lsa, N<sub>f</sub> = N<sub>K₁</sub> ∪ … ∪ N<sub>K<sub>m</sub></sub> (qoplama).</p>
+<p><b>Maksimal interval.</b> N<sub>K</sub> ⊂ N<sub>K′</sub> ⊆ N<sub>f</sub> shartni bajaruvchi N<sub>K′</sub> mavjud bo‘lmasa, N<sub>K</sub> maksimal interval.</p>
+<div class="box"><b>Qisqartirilgan DNSh</b> — barcha maksimal intervallarga mos konyunksiyalarning dizyunksiyasi. Har bir funksiya uchun u yagona.</div>
+<div class="box"><b>Tupikli DNSh</b> — undan birorta ham konyunksiyani tashlab bo‘lmaydigan DNSh (keltirilmaydigan qoplama). Har bir minimal DNSh tupikli bo‘ladi, lekin har bir tupikli DNSh minimal emas.</div>
+<p><b>Minimallashtirish sxemasi:</b> (1) qisqartirilgan DNSh tuziladi; (2) barcha tupikli DNShlar topiladi; (3) ular ichidan belgilar soni eng kam bo‘lgani tanlanadi.</p>
+
+<h2>2. Qisqartirilgan DNShni topish usullari</h2>
+<h3>2.1. Jadval (intervallar) usuli</h3>
+<p>Chinlik to‘plami topiladi, uning barcha maksimal intervallari ajratiladi, har biriga konyunksiya mos qo‘yiladi.</p>
+<p><i>1-misol.</i> f = <o>x</o><sub>2</sub>x₃ ∨ <o>x</o><sub>1</sub>x₃ ∨ x₁x₂. N<sub>f</sub> = {110, 111, 001, 101, 011}. Maksimal intervallar: {001, 011, 101, 111} → x₃ va {110, 111} → x₁x₂. Demak, f = x₃ ∨ x₁x₂.</p>
+
+<h3>2.2. Bleyk usuli</h3>
+<ol>
+<li>Formula DNShga keltiriladi.</li>
+<li><b>Umumlashgan birlashtirish:</b> xK₁ ∨ <o>x</o>K₂ = xK₁ ∨ <o>x</o>K₂ ∨ K₁K₂. Yangi hadlar qo‘shiladi.</li>
+<li><b>Yutilish va idempotentlik:</b> K₁ ∨ K₁K₂ = K₁, K₁ ∨ K₁ = K₁.</li>
+</ol>
+<p>2 va 3-qadamlar yangi had qo‘shib bo‘lmaguncha takrorlanadi.</p>
+
+<h3>2.3. Nelson usuli</h3>
+<ol>
+<li>Formula KNShga keltiriladi (funksiya qiymati 0 bo‘lgan to‘plamlar bo‘yicha MKNSh yozish ham mumkin).</li>
+<li>Distributivlik qonuni bilan qavslar ochiladi.</li>
+<li>x<o>x</o> = 0, xx = x, yutilish va idempotentlik qo‘llanadi.</li>
+</ol>
+<p><i>3-misol.</i> (x ∨ y)(<o>x</o> ∨ y ∨ z) = x<o>x</o> ∨ xy ∨ xz ∨ <o>x</o>y ∨ y ∨ yz. x<o>x</o> = 0; y xy, <o>x</o>y, yz ni yutadi. Natija: xz ∨ y.</p>
+
+<h3>2.4. Mak-Klaski usuli</h3>
+<ol>
+<li>f = 1 bo‘lgan to‘plamlar yoziladi va ulardagi birlar soni bo‘yicha o‘sish tartibida guruhlanadi.</li>
+<li>Qo‘shni guruhlardagi faqat bitta razryadda farq qiladigan satrlar birlashtiriladi, farqli razryad “–” bilan almashtiriladi.</li>
+<li>Hosil bo‘lgan satrlar bilan jarayon takrorlanadi (“–” bir xil joyda turgan satrlar birlashadi), takrorlar tashlanadi.</li>
+<li>Birlashishda qatnashmagan satrlar oddiy implikantlar bo‘ladi: 0 → <o>x</o>, 1 → x, “–” → o‘zgaruvchi yo‘q.</li>
+</ol>
+<p><i>4-misol.</i> f = (1001 1001 1101 0011). Birlar: 0000, 0011, 0100, 0111, 1000, 1001, 1011, 1110, 1111. Oddiy implikantlar: –000, 0–00, 10–1, 100–, 111–, ––11. Qisqartirilgan DNSh: <o>y</o><o>z</o><o>u</o> ∨ <o>x</o><o>z</o><o>u</o> ∨ x<o>y</o>u ∨ x<o>y</o><o>z</o> ∨ xyz ∨ zu.</p>
+
+<h2>3. Tupikli DNShlar: Petrik usuli</h2>
+<ol>
+<li>Qisqartirilgan DNSh K₁ ∨ … ∨ K<sub>t</sub> topiladi.</li>
+<li>N<sub>f</sub> dagi har bir a<sub>j</sub> uchun K<sub>ij</sub>(a<sub>j</sub>) = 1 bo‘ladigan konyunksiyalar dizyunksiyasi tuziladi.</li>
+<li>Ularning ko‘paytmasi olinadi: (K₁₁ ∨ K₁₂ ∨ …)(K₂₁ ∨ …)…(K<sub>k1</sub> ∨ …).</li>
+<li>Distributivlik va yutilishdan so‘ng ifoda K<sub>i1</sub>K<sub>i2</sub>…K<sub>im</sub> ko‘rinishidagi hadlar dizyunksiyasiga keladi. Har bir had bitta tupikli DNShni beradi.</li>
+</ol>
+<p><i>5-misol.</i> A(x,y,z) = (01111110). Qisqartirilgan DNSh: x<o>y</o> ∨ x<o>z</o> ∨ <o>x</o>y ∨ y<o>z</o> ∨ z<o>x</o> ∨ z<o>y</o>. Petrik ifodasi ochilgach 6 ta tupikli DNSh chiqadi; ulardan ikkitasi (3 tadan konyunksiyali, jami 6 belgi) minimal: x<o>y</o> ∨ y<o>z</o> ∨ z<o>x</o> va x<o>z</o> ∨ <o>x</o>y ∨ z<o>y</o>.</p>
+
+<h2>4. Implikantlar matritsasi usuli</h2>
+<p>Qisqartirilgan DNShdagi konyunksiyalar K₁,…,K<sub>t</sub> matritsa qatorlariga, N<sub>f</sub> ning to‘plamlari ustunlarga yoziladi. K<sub>i</sub>(a<sub>j</sub>) = 1 bo‘lsa, kesishgan katakka “+” qo‘yiladi. Barcha ustunlarni qoplaydigan, belgilar soni eng kam qatorlar to‘plami minimal DNSh bo‘ladi. Ustunda yagona “+” bo‘lsa, shu qator <b>yadro implikant</b> deyiladi va u har qanday qoplamaga kiradi.</p>
+
+<h2>5. Dasturda ma’lumot kiritish</h2>
+<ul>
+<li><b>Formula:</b> <code>x’y ∨ xz</code>, <code>x1’x3 + x1x2</code>, <code>(x ∨ y)(x’ ∨ y ∨ z)</code>. ∨ o‘rniga +, | ; ∧ o‘rniga *, &amp; yoki yonma-yon yozish; inkor uchun ’ yoki !.</li>
+<li><b>Vektor:</b> <code>1001 1001 1101 0011</code> — uzunligi 2ⁿ (n ≤ 5). Tartib 0…0 dan 1…1 gacha.</li>
+<li><b>To‘plam:</b> <code>001, 011, 110</code> yoki <code>(0,0,1); (0,1,1)</code>.</li>
+<li>Formulada o‘zgaruvchilar tartibi: x, y, z, u yoki x₁, x₂, … bo‘yicha.</li>
+</ul>
+<p><a href="index.html">← Kalkulyatorga qaytish</a></p>
+</main>
+</body>
+</html>

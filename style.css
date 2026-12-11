@@ -1,0 +1,41 @@
+:root{--bg:#f3f5f4;--c:#fff;--t:#16222a;--m:#5a6a72;--p:#0d6e7d;--pl:#e0f0f2;--b:#d6dedc;--ok:#18794e;--bad:#b3261e;--hl:#fff1bf;--core:#e6f4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1719;--c:#172226;--t:#e4ecee;--m:#95a8ae;--p:#5cc2d1;--pl:#1d3a40;--b:#2a3c41;--ok:#58c78f;--bad:#ff8f86;--hl:#4a3f17;--core:#1c3a2a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--c);border-bottom:1px solid var(--b);padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:1.05rem;margin:0;flex:1;min-width:220px}
+nav a{color:var(--m);text-decoration:none;font-weight:600;padding:6px 12px;border-radius:8px}
+nav a.on{background:var(--pl);color:var(--p)}
+main{max-width:960px;margin:0 auto;padding:16px}
+h2{font-size:1.25rem;margin:26px 0 8px}h3{font-size:1.05rem;margin:18px 0 6px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:12px 16px;margin:0 0 12px}
+.card>summary{cursor:pointer;font-weight:700;padding:2px 0}
+.card[open]>summary{margin-bottom:8px}
+o,.f o{text-decoration:overline;text-decoration-thickness:1.5px}
+.f,code{font-family:"Cambria Math","STIX Two Math",Cambria,Georgia,serif;font-size:1.08em}
+code{background:var(--pl);padding:1px 6px;border-radius:5px;word-break:break-all}
+.big{font-size:1.35rem;padding:10px 14px;background:var(--pl);border-radius:8px;margin:6px 0;overflow-x:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{flex:1;min-width:140px}
+button,select{font:inherit;padding:8px 14px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);cursor:pointer}
+button:hover{border-color:var(--p)}
+button.on{background:var(--p);color:#fff;border-color:var(--p)}
+button.go{background:var(--p);color:#fff;border-color:var(--p);font-weight:700;padding:10px 26px}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+textarea{width:100%;min-height:90px;font:1.15rem/1.5 "Cambria Math",Cambria,Georgia,serif;padding:10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);resize:vertical}
+.hint{color:var(--m);font-size:.92rem;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.sym button{padding:4px 12px;font-size:1.05rem}
+.opts label{margin-right:14px;white-space:nowrap}
+.err{background:#fde8e6;color:#8c1d18;border:1px solid #f2b8b5;border-radius:8px;padding:10px 14px}
+.tw{overflow-x:auto;margin:6px 0}
+table{border-collapse:collapse;font-size:.95rem}
+th,td{border:1px solid var(--b);padding:4px 10px;text-align:center;white-space:nowrap}
+th{background:var(--pl)}
+tr.core td{background:var(--core)}tr.pick td:first-child{box-shadow:inset 4px 0 var(--p)}tr.min td{background:var(--hl)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+ul.chk{list-style:none;padding:0;margin:0}ul.chk li{padding:2px 0}
+.sm{color:var(--m);font-size:.92rem}
+.th p,.th li{max-width:75ch}
+.th .box{background:var(--c);border-left:4px solid var(--p);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+@media(max-width:560px){main{padding:10px}.big{font-size:1.15rem}}
