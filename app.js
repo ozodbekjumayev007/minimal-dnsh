@@ -12,8 +12,8 @@ const EX = [
   ['5–6-misol (tupikli DNSh): 01111110', 'v', '01111110'],
   ['7-misol: N = {000,001,101,111,110,010}', 's', '000, 001, 101, 111, 110, 010'],
   ['8-misol: N = {000,011,010,101,110,111}', 's', '000, 011, 010, 101, 110, 111'],
-  [' x̄ȳ ∨ xȳu ∨ yz̄u', 'f', "x'y' ∨ xy'u ∨ yz'u"],
-  [' 0011 1011 1000 1101', 'v', '0011 1011 1000 1101']
+  ['9-misol: x̄ȳ ∨ xȳu ∨ yz̄u', 'f', "x'y' ∨ xy'u ∨ yz'u"],
+  ['10-misol: 0011 1011 1000 1101', 'v', '0011 1011 1000 1101']
 ];
 let mode = 'f';
 const setMode = m => {
@@ -58,22 +58,26 @@ function render(R) {
     table(['Konyunksiya', 'Maksimal interval N<sub>K</sub>', 'Rang'], R.primes.map(p => [`<span class="f">${F(p)}</span>`, '{' + L.points(p).map(tup).join(', ') + '}', L.pc(p)])) +
     `<p class="big f">${D(R.primes)}</p>`, false);
 
+  const cap = (arr, k = 30) => arr.slice(0, k).join('<br>') + (arr.length > k ? `<br>… va yana ${arr.length - k} ta` : '');
+  const abTxt = ab => { const r = []; if (ab.dup.length) r.push('takrorlar (K ∨ K = K): ' + ab.dup.map(t => `<span class="f">${F(t)}</span>`).join(', ')); ab.removed.forEach(x => r.push(`<span class="f">${F(x.by)} ∨ ${F(x.t)} = ${F(x.by)}</span>`)); return r.length ? cap(r) : 'yutiladigan had yo‘q'; };
+  const opp = (a, c) => { for (let i = 0; i < a.length; i++) if (a[i] !== '-' && c[i] !== '-' && a[i] !== c[i]) return L.vn(N[i]); return ''; };
+  const pairTab = ps => `<details><summary class="sm">Birlashtiriladigan juftlar (${ps.length} ta)</summary>` + table(['K₁', 'K₂', 'Qarama-qarshi o‘zgaruvchi', 'K₁K₂', 'Holat'], ps.slice(0, 150).map(p => [`<span class="f">${F(p.a)}</span>`, `<span class="f">${F(p.b)}</span>`, `<span class="f">${opp(p.a, p.b)}</span>`, `<span class="f">${F(p.c)}</span>`, p.old ? 'ro‘yxatdagi hadga yutiladi' : '<b>yangi had</b>'])) + (ps.length > 150 ? '<p class="sm">Faqat dastlabki 150 ta juft ko‘rsatildi.</p>' : '') + '</details>';
   if (sel('b')) {
     const b = R.blake;
-    let s = `<p>Boshlang‘ich ${pb.startKind === 'dnf' ? 'DNSh' : 'SDNF (mintermlar)'}: <span class="f">${D(pb.start)}</span></p>`;
-    s += `<p>Yutilish va idempotentlikdan so‘ng: <span class="f">${D(b.first)}</span></p>`;
-    b.steps.forEach((st, i) => s += `<p><b>${i + 1}-qadam.</b> xK₁ ∨ x̄K₂ = xK₁ ∨ x̄K₂ ∨ K₁K₂ qoidasi bilan qo‘shildi: <span class="f">${D(st.added)}</span><br>Yutilishdan so‘ng: <span class="f">${D(st.T)}</span></p>`);
-    if (!b.steps.length) s += '<p>Yangi birlashtirish natijasi (konsensus) hosil bo‘lmadi.</p>';
+    let s = `<p>${pb.startKind === 'dnf' ? 'Kiritilgan DNSh' : 'Formula DNSh ko‘rinishida emas, shuning uchun SDNF (mintermlar) dan boshlanadi'}: <span class="f">${D(pb.start)}</span></p>`;
+    if (pb.dropped) s += `<p>${pb.dropped} ta had x·x̄ = 0 bo‘lgani uchun tashlab yuborildi.</p>`;
+    s += `<p><b>Boshlang‘ich yutilish</b> (K ∨ KM = K, K ∨ K = K):<br>${abTxt(b.first)}</p><p>Natija: <span class="f">${D(b.first.kept)}</span></p>`;
+    b.rounds.forEach((r, i) => s += `<h3>${i + 1}-qadam</h3><p>Umumlashgan birlashtirish: xK₁ ∨ x̄K₂ → xK₁ ∨ x̄K₂ ∨ K₁K₂</p>${pairTab(r.pairs)}<p>Qo‘shiladigan yangi hadlar: <span class="f">${D(r.added)}</span></p><p>Yutilish:<br>${abTxt({ dup: [], removed: r.removed })}</p><p>Natija: <span class="f">${D(r.T)}</span></p>`);
+    s += `<h3>Yakuniy tekshiruv</h3><p>Qolgan juftlardan chiqadigan barcha K₁K₂ lar ro‘yxatdagi hadlarga yutiladi, yangi had hosil bo‘lmaydi. Jarayon tugadi.</p>${b.last.length ? pairTab(b.last) : ''}`;
     h += sec('3. Bleyk usuli', s + `<p class="big f">${D(b.result)}</p>`, false);
   }
   if (sel('n')) {
     if (R.nelsonErr) h += sec('4. Nelson usuli', `<p class="err">${R.nelsonErr}</p>`, false);
     else {
       const k = R.nelson, cl = z => '(' + [...z].map((c, i) => c === '0' ? L.vn(N[i]) : `<o>${L.vn(N[i])}</o>`).join(' ∨ ') + ')';
-      h += sec('4. Nelson usuli', `<p>MKNSh (f = 0 bo‘lgan to‘plamlar bo‘yicha): <span class="f">${k.zeros.map(cl).join('') || '1'}</span></p>` +
-        `<p>Qavslar ketma-ket ochiladi (xx̄ = 0, xx = x), har qadamdan so‘ng yutilish qo‘llanadi:</p>` +
-        table(['Ko‘paytiriladigan qavs', 'Yutilishdan so‘ng hadlar soni'], k.steps.map(x => [`<span class="f">${cl(x.z)}</span>`, x.count])) +
-        `<p class="big f">${D(k.result)}</p>`, false);
+      let s = `<p>MKNSh (f = 0 bo‘lgan to‘plamlar bo‘yicha): <span class="f">${k.zeros.map(cl).join('') || '1'}</span></p><p>Qavslar ketma-ket ko‘paytiriladi. Qoidalar: xx̄ = 0, xx = x, K ∨ K = K, K ∨ KM = K.</p>`;
+      k.steps.forEach((x, i) => s += `<h3>${i + 1}-qavs: <span class="f">${cl(x.z)}</span></h3><p>x·x̄ = 0 bo‘lib tashlangan ko‘paytmalar: ${x.zero} ta. xx = x qo‘llangan: ${x.idem} ta.</p>${x.raw ? `<p>Qavs ochilgach: <span class="f">${D(x.raw)}</span></p>` : ''}<p>Yutilish:<br>${abTxt({ dup: [], removed: x.removed })}${x.dup ? `<br>takrorlar (K ∨ K = K): ${x.dup} ta` : ''}</p><p>Natija: ${x.T.length <= 40 ? `<span class="f">${D(x.T)}</span>` : x.T.length + ' ta had'}</p>`);
+      h += sec('4. Nelson usuli', s + `<p class="big f">${D(k.result)}</p>`, false);
     }
   }
   if (sel('m')) {

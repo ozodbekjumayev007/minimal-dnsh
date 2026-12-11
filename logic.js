@@ -7,11 +7,16 @@ const Logic = (() => {
   const c1 = s => [...s].filter(c => c === '1').length;
   const bits = (m, n) => m.toString(2).padStart(n, '0');
   const covers = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== '-' && a[i] !== b[i]) return false; return true; }; // a ⊇ b
-  const absorb = arr => {
-    const u = [...new Set(arr)].sort((p, q) => pc(p) - pc(q)), out = [];
-    for (const t of u) if (!out.some(k => covers(k, t))) out.push(t);
-    return out;
+  // yutilish: K ∨ KM = K, takror: K ∨ K = K. Qaysi had qaysi hadga yutilgani yoziladi.
+  const absorbT = arr => {
+    const seen = new Set(), u = [], dup = [];
+    arr.forEach(t => { if (seen.has(t)) dup.push(t); else { seen.add(t); u.push(t); } });
+    u.sort((p, q) => pc(p) - pc(q));
+    const kept = [], removed = [];
+    for (const t of u) { const k = kept.find(k => covers(k, t)); if (k) removed.push({ t, by: k }); else kept.push(t); }
+    return { kept, dup, removed };
   };
+  const absorb = arr => absorbT(arr).kept;
   const points = t => { let r = ['']; for (const c of t) r = c === '-' ? r.flatMap(s => [s + '0', s + '1']) : r.map(s => s + c); return r.sort(); };
   const evalDnf = (ts, n) => { const o = new Uint8Array(1 << n); for (const t of ts) for (const p of points(t)) o[parseInt(p, 2)] = 1; return o; };
   const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -64,19 +69,19 @@ const Logic = (() => {
   const ev = (a, e) => a.k === 'v' ? e[a.n] : a.k === 'c' ? a.v : a.k === 'n' ? 1 - ev(a.a, e) : a.k === 'a' ? +a.l.every(x => ev(x, e)) : +a.l.some(x => ev(x, e));
   const orderVars = vs => { const pr = 'xyzu'; return vs.every(v => v.length === 1 && pr.includes(v)) ? [...vs].sort((a, b) => pr.indexOf(a) - pr.indexOf(b)) : [...vs].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); };
   function dnfTerms(ast, N) {
-    const n = N.length, lit = a => a.k === 'v' ? [a.n, '1'] : (a.k === 'n' && a.a.k === 'v') ? [a.a.n, '0'] : null, out = [];
+    const n = N.length, lit = a => a.k === 'v' ? [a.n, '1'] : (a.k === 'n' && a.a.k === 'v') ? [a.a.n, '0'] : null, out = [], dr = 0;
     for (const t of ast.k === 'o' ? ast.l : [ast]) {
       const s = Array(n).fill('-'); let bad = false;
       for (const l of t.k === 'a' ? t.l : [t]) { const q = lit(l); if (!q) return null; const i = N.indexOf(q[0]); if (s[i] !== '-' && s[i] !== q[1]) bad = true; s[i] = q[1]; }
-      if (!bad) out.push(s.join(''));
+      if (!bad) out.push(s.join('')); else dr++;
     }
-    return out;
+    out.dropped = dr; return out;
   }
 
   /* ---------- kirish ---------- */
   const make = (n, names, f, start, startKind) => {
     const ones = []; f.forEach((v, m) => { if (v) ones.push(m); });
-    return { n, names, f, ones, start: start || ones.map(m => bits(m, n)), startKind: start ? 'dnf' : 'sdnf' };
+    return { n, names, f, ones, start: start || ones.map(m => bits(m, n)), startKind: start ? 'dnf' : 'sdnf', dropped: start ? (start.dropped || 0) : 0 };
   };
   function parse(mode, text) {
     if (!text.trim()) throw new Error('Maydon bo‘sh. Ma’lumot kiriting.');
@@ -139,17 +144,19 @@ const Logic = (() => {
     return o === 1 ? r : null;
   }
   function blake(terms) {
-    let T = absorb(terms); const steps = [];
+    const first = absorbT(terms); let T = first.kept; const rounds = [];
     for (;;) {
-      const add = [];
+      const pairs = [], add = [];
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
-        const c = consensus(T[i], T[j]);
-        if (c && !T.some(k => covers(k, c)) && !add.includes(c)) add.push(c);
+        const c = consensus(T[i], T[j]); if (!c) continue;
+        const old = T.some(k => covers(k, c));
+        pairs.push({ a: T[i], b: T[j], c, old });
+        if (!old && !add.includes(c)) add.push(c);
       }
-      if (!add.length) break;
-      T = absorb([...T, ...add]); steps.push({ added: add, T });
+      if (!add.length) return { first, rounds, result: T, last: pairs };
+      const ab = absorbT([...T, ...add]);
+      rounds.push({ pairs, added: add, removed: ab.removed, T: ab.kept }); T = ab.kept;
     }
-    return { first: absorb(terms), steps, result: T };
   }
 
   /* ---------- Nelson ---------- */
@@ -157,12 +164,15 @@ const Logic = (() => {
     const zeros = []; f.forEach((v, m) => { if (!v) zeros.push(bits(m, n)); });
     let P = ['-'.repeat(n)]; const steps = [];
     for (const z of zeros) {
-      const nx = [];
+      const raw = []; let zero = 0, idem = 0;
       for (const t of P) for (let i = 0; i < n; i++) {
         const v = z[i] === '0' ? '1' : '0';
-        if (t[i] === '-') nx.push(t.slice(0, i) + v + t.slice(i + 1)); else if (t[i] === v) nx.push(t);   // xx̄=0, xx=x
+        if (t[i] === '-') raw.push(t.slice(0, i) + v + t.slice(i + 1));
+        else if (t[i] === v) { raw.push(t); idem++; }      // xx = x
+        else zero++;                                        // xx̄ = 0
       }
-      P = absorb(nx); steps.push({ z, count: P.length });
+      const ab = absorbT(raw); P = ab.kept;
+      steps.push({ z, zero, idem, dup: ab.dup.length, removed: ab.removed, raw: raw.length <= 60 ? raw : null, T: P });
       if (P.length > 30000) throw new Error('Nelson usulida ifoda juda kattalashib ketdi (bu usul bu funksiya uchun og‘ir).');
     }
     return { zeros, steps, result: P };
